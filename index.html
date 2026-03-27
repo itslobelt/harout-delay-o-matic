@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harout's Delay-O-Matic 3000</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue:wght@400;700&family=Roboto:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        }
+        
+        h1, h2, h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 2px;
+        }
+        
+        .glitch {
+            animation: glitch 0.5s infinite;
+        }
+        
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+        
+        .clock {
+            font-size: 4rem;
+            font-family: monospace;
+            letter-spacing: 4px;
+        }
+        
+        .late-stamp {
+            animation: stamp 2s infinite;
+        }
+        
+        /* Extra readability tweaks */
+        p, .text-2xl, .text-xl {
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen overflow-x-hidden">
+    <!-- Header -->
+    <div class="bg-red-600 py-4 border-b-4 border-yellow-400">
+        <div class="max-w-6xl mx-auto px-6 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="text-5xl">⏰💥</div>
+                <div>
+                    <h1 class="text-5xl font-bold tracking-widest glitch">HAROUT'S DELAY-O-MATIC 3000</h1>
+                    <p class="text-yellow-300 text-lg -mt-1">the only app that schedules your disappointment in advance</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <div class="text-xs uppercase tracking-widest bg-black px-4 py-1 rounded border border-yellow-400">EST. 2026 • BURBANK, CA</div>
+                <div class="text-3xl font-bold text-yellow-400 mt-1">HAROUT EDITION</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-6 py-8">
+        <!-- Hero Roast -->
+        <div class="bg-zinc-900 border-4 border-red-500 rounded-3xl p-8 mb-12 relative overflow-hidden">
+            <div class="absolute -top-6 -right-6 text-[200px] text-red-500/10 rotate-12">LATE</div>
+            <div class="flex flex-col md:flex-row items-center gap-8">
+                <div class="flex-1">
+                    <div class="inline-flex items-center gap-2 bg-red-600 text-white text-sm px-6 py-2 rounded-2xl mb-4">
+                        <span class="relative flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
+                        </span>
+                        LIVE FROM HAROUT'S ALARM CLOCK
+                    </div>
+                    <h2 class="text-6xl leading-none font-bold text-yellow-300">HEY HAROUT,<br>YOU CHRONIC LATE FUCK</h2>
+                    <p class="text-3xl mt-6 text-zinc-300">We all know you're gonna show up 47 minutes late with a bullshit excuse about "LA traffic" while you were actually doomscrolling TikTok in your car.</p>
+                    <div class="mt-8 flex gap-4 flex-wrap">
+                        <div onclick="roastHim()" class="cursor-pointer bg-yellow-400 hover:bg-yellow-300 transition-colors text-zinc-950 px-8 py-4 rounded-2xl font-bold flex items-center gap-3 text-2xl">
+                            🔥 ROAST THIS MAN
+                            <span class="text-3xl">👊</span>
+                        </div>
+                        <div onclick="sendPassiveAggressiveText()" class="cursor-pointer border-2 border-white hover:bg-white hover:text-zinc-950 transition-colors px-8 py-4 rounded-2xl font-bold flex items-center gap-3 text-2xl">
+                            📱 SEND HIM A PASSIVE-AGGRESSIVE TEXT
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Live Harout Clock -->
+                <div class="flex-1 bg-black rounded-3xl p-8 border-4 border-yellow-400 text-center">
+                    <div class="text-red-500 text-sm tracking-[4px] mb-4">CURRENT HAROUT TIME™ (always behind)</div>
+                    <div id="harout-clock" class="clock text-red-500">12:47:88</div>
+                    <div class="text-xs text-zinc-500 mt-6">Your actual time: <span id="real-time" class="font-mono"></span></div>
+                    <div class="mt-4 text-amber-400 text-sm flex items-center justify-center gap-2">
+                        <span class="animate-pulse">●</span>
+                        PROBABILITY HAROUT IS ON TIME: 
+                        <span class="font-bold text-red-500">0.00069%</span>
+                    </div>
+                    <div id="excuse-marquee" class="mt-8 text-yellow-300 text-2xl h-10 overflow-hidden"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scheduler -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Form -->
+            <div class="lg:col-span-5 bg-zinc-900 rounded-3xl p-8 border border-zinc-700">
+                <h3 class="text-4xl font-bold mb-2">Schedule Something With Harout</h3>
+                <p class="text-zinc-400 mb-8 text-xl">Warning: This is purely for your entertainment. He will still be late.</p>
+                
+                <form id="schedule-form" class="space-y-8">
+                    <div>
+                        <label class="block text-sm text-zinc-400 mb-2">WHAT ARE WE PRETENDING TO DO?</label>
+                        <input id="event-name" type="text" value="Coffee that will be lukewarm by the time he arrives" 
+                               class="w-full bg-zinc-800 border border-zinc-700 focus:border-red-500 rounded-2xl px-6 py-5 text-2xl outline-none">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm text-zinc-400 mb-2">WHEN DO YOU WANT TO START?</label>
+                            <input id="proposed-time" type="datetime-local" 
+                                   class="w-full bg-zinc-800 border border-zinc-700 focus:border-red-500 rounded-2xl px-6 py-5 text-2xl outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-zinc-400 mb-2">HOW LATE WILL HAROUT BE TODAY?</label>
+                            <div class="flex items-center gap-4 bg-zinc-800 border border-zinc-700 rounded-2xl px-6 py-5">
+                                <input id="delay-slider" type="range" min="15" max="120" value="47" step="1" 
+                                       class="flex-1 accent-red-500">
+                                <div id="delay-value" class="font-mono text-4xl font-bold text-red-500 w-20 text-right">47</div>
+                                <div class="text-sm text-zinc-400">MIN</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="button" onclick="scheduleMeeting()"
+                            class="w-full bg-red-600 hover:bg-red-700 transition-all py-8 text-4xl font-bold rounded-3xl flex items-center justify-center gap-4 group">
+                        SCHEDULE THIS SHIT
+                        <span class="text-5xl group-active:rotate-12 transition-transform">⏳</span>
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Results Panel -->
+            <div id="results-panel" class="lg:col-span-7 bg-gradient-to-br from-zinc-900 to-red-950 border-4 border-red-500 rounded-3xl p-8 hidden">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <div class="inline-flex px-4 py-1 bg-yellow-300 text-zinc-950 rounded-2xl text-sm font-bold late-stamp">OFFICIAL LATE STAMP</div>
+                        <h3 id="result-title" class="text-5xl font-bold mt-3">YOUR MEETING IS NOW A WAITING GAME</h3>
+                    </div>
+                    <button onclick="hideResults()" class="text-zinc-400 hover:text-white text-4xl leading-none">×</button>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-6 mb-8">
+                    <div class="bg-black/50 rounded-2xl p-6">
+                        <div class="text-zinc-400 text-sm">YOUR PROPOSED START TIME</div>
+                        <div id="proposed-display" class="text-4xl font-mono mt-2"></div>
+                    </div>
+                    <div class="bg-red-500/10 border-2 border-red-500 rounded-2xl p-6 relative">
+                        <div class="text-red-500 text-sm">HAROUT'S ACTUAL ARRIVAL (guaranteed)</div>
+                        <div id="harout-display" class="text-4xl font-mono mt-2 text-red-400"></div>
+                        <div class="absolute -top-3 -right-3 bg-red-600 text-white text-xs px-6 py-1 rounded-3xl rotate-12 font-bold">+47 MIN LATE</div>
+                    </div>
+                </div>
+                
+                <div class="bg-black rounded-2xl p-6 mb-8">
+                    <div class="flex justify-between text-sm mb-4">
+                        <span class="text-yellow-300">HAROUT'S EXCUSE GENERATOR™</span>
+                        <button onclick="generateExcuse()" 
+                                class="text-xs bg-yellow-300 hover:bg-amber-200 text-zinc-950 px-5 py-2 rounded-2xl font-bold">ROLL FOR NEW BULLSHIT</button>
+                    </div>
+                    <div id="excuse-text" class="text-3xl italic text-amber-300 min-h-[60px] flex items-center">
+                        "Traffic was insane bro... again"
+                    </div>
+                </div>
+                
+                <div class="flex gap-4">
+                    <button onclick="nagHarout()" 
+                            class="flex-1 bg-white text-zinc-950 hover:bg-yellow-300 py-6 rounded-3xl text-2xl font-bold flex items-center justify-center gap-3">
+                        📲 NAG HAROUT IN THE GROUP CHAT
+                        <span class="text-3xl">💬</span>
+                    </button>
+                    <button onclick="copyRoastToClipboard()" 
+                            class="flex-1 border border-white hover:bg-white hover:text-zinc-950 py-6 rounded-3xl text-2xl font-bold flex items-center justify-center gap-3">
+                        📋 COPY SAVAGE MESSAGE TO SEND HIM
+                    </button>
+                </div>
+                
+                <p id="roast-line" class="text-center mt-8 text-red-400 text-2xl italic"></p>
+            </div>
+        </div>
+
+        <!-- Hall of Shame -->
+        <div class="mt-16">
+            <h3 class="text-4xl font-bold flex items-center gap-4 mb-6">
+                <span>HAROUT HALL OF SHAME</span>
+                <span class="flex-1 h-px bg-gradient-to-r from-transparent via-red-500 to-transparent"></span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-zinc-900 rounded-3xl p-6 border border-zinc-700">
+                    <div class="text-red-400 text-sm mb-2">LAST WEEK</div>
+                    <p class="text-3xl">"Brunch at 11" → Showed up at 12:17 with cold pancakes and zero apology</p>
+                    <div class="text-xs mt-6 text-zinc-500">— Everyone else was hangry</div>
+                </div>
+                <div class="bg-zinc-900 rounded-3xl p-6 border border-zinc-700">
+                    <div class="text-red-400 text-sm mb-2">YOUR BIRTHDAY LAST YEAR</div>
+                    <p class="text-3xl">"I'll be there at 8" → Walked in at 9:45 while we were already drunk and singing karaoke without him</p>
+                    <div class="text-xs mt-6 text-zinc-500">— The cake was gone</div>
+                </div>
+                <div class="bg-zinc-900 rounded-3xl p-6 border border-zinc-700 relative">
+                    <div class="text-red-400 text-sm mb-2">EVERY SINGLE TIME</div>
+                    <p class="text-3xl">"5 minutes away" is Harout-speak for "I'm still in bed"</p>
+                    <div class="absolute top-6 right-6 text-[120px] text-red-500/10">LATE</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="bg-black py-8 text-center text-sm text-zinc-500">
+        Made by Grok exclusively to bully Harout for being the human equivalent of a broken snooze button.<br>
+        Share this with the group chat. He deserves it. 💀
+        <div class="text-xs mt-4">Pro tip: Open this on your phone, screenshot the results, and spam him with them.</div>
+    </div>
+
+    <script>
+        // Tailwind initialization
+        function initTailwind() {
+            tailwind.config = {
+                content: [],
+                theme: {
+                    extend: {}
+                }
+            }
+        }
+        
+        // Real time & Harout clock (always behind)
+        let realInterval;
+        function startClocks() {
+            realInterval = setInterval(() => {
+                const now = new Date();
+                const realStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+                document.getElementById('real-time').textContent = realStr;
+                
+                // Harout time is 37 minutes behind + random jitter
+                const haroutDate = new Date(now.getTime() - (37 * 60 * 1000) - Math.random() * 60000);
+                const haroutStr = haroutDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+                document.getElementById('harout-clock').textContent = haroutStr;
+            }, 1000);
+        }
+        
+        // Cycling excuses marquee
+        const excuses = [
+            "traffic was insane bro",
+            "my alarm didn't go off (again)",
+            "i swear i left on time",
+            "harout time is the only real time",
+            "dog ate my watch",
+            "blame the 405",
+            "i was helping my mom (i wasn't)",
+            "just pulling up now... (still in bed)"
+        ];
+        
+        let marqueeIndex = 0;
+        function startMarquee() {
+            setInterval(() => {
+                const el = document.getElementById('excuse-marquee');
+                el.style.transition = 'opacity 0.4s';
+                el.style.opacity = 0;
+                setTimeout(() => {
+                    el.textContent = excuses[marqueeIndex % excuses.length].toUpperCase();
+                    el.style.opacity = 1;
+                    marqueeIndex++;
+                }, 400);
+            }, 2800);
+        }
+        
+        // Schedule the meeting
+        function scheduleMeeting() {
+            const form = document.getElementById('schedule-form');
+            const eventName = document.getElementById('event-name').value || "Whatever we planned";
+            const proposedInput = document.getElementById('proposed-time').value;
+            const delayMin = parseInt(document.getElementById('delay-slider').value);
+            
+            if (!proposedInput) {
+                alert("Pick a time so we can make fun of how late he'll be, dumbass.");
+                return;
+            }
+            
+            const proposedDate = new Date(proposedInput);
+            
+            // Add delay
+            const haroutDate = new Date(proposedDate.getTime() + (delayMin * 60 * 1000));
+            
+            // Format times nicely
+            const proposedFormatted = proposedDate.toLocaleString('en-US', {
+                weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+            });
+            
+            const haroutFormatted = haroutDate.toLocaleString('en-US', {
+                weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+            });
+            
+            // Populate results
+            document.getElementById('proposed-display').innerHTML = `
+                ${proposedFormatted}<br>
+                <span class="text-sm text-zinc-400">${eventName}</span>
+            `;
+            
+            document.getElementById('harout-display').innerHTML = `
+                ${haroutFormatted}<br>
+                <span class="text-sm text-red-400">(${delayMin} minutes late, per usual)</span>
+            `;
+            
+            document.getElementById('result-title').textContent = `MEETING "${eventName.toUpperCase()}" IS NOW OFFICIALLY RUINED`;
+            document.getElementById('roast-line').innerHTML = `Congratulations! You just scheduled <span class="text-yellow-300">another 47 minutes of your life</span> waiting for Harout's lazy ass.`;
+            
+            // Show panel with animation
+            const panel = document.getElementById('results-panel');
+            panel.classList.remove('hidden');
+            panel.style.transform = 'translateY(30px)';
+            panel.style.opacity = 0;
+            setTimeout(() => {
+                panel.style.transition = 'all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                panel.style.transform = 'translateY(0)';
+                panel.style.opacity = 1;
+            }, 10);
+            
+            // Random excuse to start
+            document.getElementById('excuse-text').textContent = `"${excuses[Math.floor(Math.random() * excuses.length)]}"`;
+        }
+        
+        function hideResults() {
+            const panel = document.getElementById('results-panel');
+            panel.style.transition = 'all 0.4s';
+            panel.style.transform = 'translateY(30px)';
+            panel.style.opacity = 0;
+            setTimeout(() => {
+                panel.classList.add('hidden');
+            }, 400);
+        }
+        
+        // Generate random excuse
+        function generateExcuse() {
+            const el = document.getElementById('excuse-text');
+            el.style.transition = 'opacity 0.3s';
+            el.style.opacity = 0;
+            setTimeout(() => {
+                el.textContent = `"${excuses[Math.floor(Math.random() * excuses.length)]}"`;
+                el.style.opacity = 1;
+            }, 300);
+        }
+        
+        // Roast button
+        function roastHim() {
+            const roasts = [
+                "Harout, if being late was an Olympic sport you'd have more gold medals than Michael Phelps and still show up to the podium 45 minutes after the ceremony.",
+                "Bro you move slower than dial-up internet in 1998. We love you but JESUS CHRIST.",
+                "Harout, my guy, time isn't a suggestion. It's a deadline. And you're the king of missing every single one.",
+                "At this point we just tell you the meeting starts 45 minutes earlier so you arrive on time. You're welcome.",
+                "Harout you're not 'fashionably late'. You're just late. And annoying."
+            ];
+            alert("📢 GROUP CHAT ROAST DROPPED:\n\n" + roasts[Math.floor(Math.random() * roasts.length)]);
+        }
+        
+        // Passive aggressive text
+        function sendPassiveAggressiveText() {
+            const texts = [
+                "Hey Harout! Meeting at 3pm sharp... or should we just tell you 2:15 so you show up on time? 😂",
+                "Can't wait to see you '5 minutes away' for the 17th time this month",
+                "Just a friendly reminder that the rest of us own watches. See you whenever you decide to grace us with your presence ❤️",
+                "Pro tip: leaving the house before the event starts usually helps. Love you tho"
+            ];
+            const random = texts[Math.floor(Math.random() * texts.length)];
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(random).then(() => {
+                    alert("✅ Copied to clipboard! Paste this savage text into the group chat and watch him reply 'omw' in 3... 2... 1...");
+                });
+            } else {
+                alert("📋 COPY THIS:\n\n" + random);
+            }
+        }
+        
+        // Nag button in results
+        function nagHarout() {
+            const nags = [
+                "Harout where tf are you we're all here",
+                "You said 5 minutes 47 minutes ago",
+                "The group is officially muting you until you walk in the door",
+                "Still waiting on your majesty"
+            ];
+            alert("💥 GROUP CHAT NAG SENT:\n\n" + nags[Math.floor(Math.random() * nags.length)]);
+        }
+        
+        // Copy roast
+        function copyRoastToClipboard() {
+            const roast = `Yo Harout,\n\nWe just used the Delay-O-Matic and it predicted you will be ${document.getElementById('delay-slider').value} minutes late again.\n\nWe scheduled the meeting anyway because we love you (and your excuses). See you whenever you feel like it, king.\n\n— The group that is tired of waiting`;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(roast).then(() => {
+                    alert("✅ SAVAGE MESSAGE COPIED! Send this to Harout and watch him cope.");
+                });
+            } else {
+                alert(roast);
+            }
+        }
+        
+        // Slider live update
+        function initSlider() {
+            const slider = document.getElementById('delay-slider');
+            const value = document.getElementById('delay-value');
+            slider.addEventListener('input', () => {
+                value.textContent = slider.value;
+            });
+        }
+        
+        // Boot the app
+        window.onload = function() {
+            initTailwind();
+            startClocks();
+            startMarquee();
+            initSlider();
+            
+            // Pre-fill a realistic proposed time (30 min from now)
+            const future = new Date(Date.now() + 30 * 60 * 1000);
+            const iso = future.toISOString().slice(0, 16);
+            document.getElementById('proposed-time').value = iso;
+            
+            console.log('%cHarout\'s Delay-O-Matic loaded with way better font. Ready to bully.', 'color:#f00; font-family:monospace');
+        };
+    </script>
+</body>
+</html>
